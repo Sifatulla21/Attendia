@@ -1,0 +1,76 @@
+
+{
+  "entities": {
+    "AppSettings": {
+      "title": "App Settings",
+      "description": "User specific application preferences and settings.",
+      "type": "object",
+      "properties": {
+        "vibrationEnabled": { "type": "boolean" },
+        "fineRate": { "type": "number" },
+        "theme": { "type": "string", "enum": ["light", "dark"] },
+        "autoBackupEnabled": { "type": "boolean" },
+        "lastBackupDate": { "type": "string", "format": "date-time" }
+      },
+      "required": ["vibrationEnabled", "fineRate", "theme", "autoBackupEnabled", "lastBackupDate"]
+    },
+    "Class": {
+      "title": "Class",
+      "description": "Information about a specific class and its students.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "userId": { "type": "string" },
+        "students": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "rollNumber": { "type": "number" },
+              "name": { "type": "string" }
+            }
+          }
+        },
+        "onDays": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "date": { "type": "string" },
+              "isOn": { "type": "boolean" }
+            }
+          }
+        }
+      },
+      "required": ["name", "userId"]
+    },
+    "AttendanceRecord": {
+      "title": "Attendance Record",
+      "description": "A single attendance log for a student on a specific date.",
+      "type": "object",
+      "properties": {
+        "rollNumber": { "type": "number" },
+        "date": { "type": "string" },
+        "status": { "type": "string", "enum": ["present", "absent"] }
+      },
+      "required": ["rollNumber", "date", "status"]
+    }
+  },
+  "auth": {
+    "providers": ["google.com"]
+  },
+  "firestore": {
+    "/users/{userId}/settings": {
+      "schema": "#/backend/entities/AppSettings",
+      "description": "Stores user-specific app settings."
+    },
+    "/users/{userId}/classes/{classId}": {
+      "schema": "#/backend/entities/Class",
+      "description": "Stores class metadata and student lists."
+    },
+    "/users/{userId}/classes/{classId}/logs/{logId}": {
+      "schema": "#/backend/entities/AttendanceRecord",
+      "description": "Stores individual attendance logs for students in a class."
+    }
+  }
+}
