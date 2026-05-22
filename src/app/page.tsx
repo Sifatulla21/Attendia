@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useMemo } from 'react';
@@ -24,12 +25,12 @@ const MONTHS = [
 const YEARS = Array.from({ length: 11 }, (_, i) => new Date().getFullYear() - 5 + i);
 
 export default function HomePage() {
-  const { classes, activeClass, addClass, updateClass, deleteClass, setActiveClassId, addStudent, updateStudent, settings } = useAttendance();
+  const { classes, activeClass, addClass, updateClass, deleteClass, setActiveClassId, addStudent, updateStudent, settings, isLoading } = useAttendance();
   const [currentDate, setCurrentDate] = useState(new Date());
   
   const [isAddClassOpen, setIsAddClassOpen] = useState(false);
   const [isEditClassOpen, setIsEditClassOpen] = useState(false);
-  const [classToDelete, setClassToDelete] = useState<string | null>(null);
+  const [classToDeleteId, setClassToDeleteId] = useState<string | null>(null);
   const [isAddStudentOpen, setIsAddStudentOpen] = useState(false);
   const [isEditStudentOpen, setIsEditStudentOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
@@ -71,13 +72,10 @@ export default function HomePage() {
   };
 
   const handleConfirmDelete = () => {
-    if (classToDelete) {
-      const cls = classes.find(c => c.id === classToDelete);
-      if (cls) {
-        deleteClass(classToDelete);
-        toast({ title: "Class Deleted", description: `"${cls.name}" and all records were removed.` });
-      }
-      setClassToDelete(null);
+    if (classToDeleteId) {
+      deleteClass(classToDeleteId);
+      toast({ title: "Class Deleted", description: "Class records were removed." });
+      setClassToDeleteId(null);
     }
   };
 
@@ -117,10 +115,24 @@ export default function HomePage() {
 
     const logs = activeClass.attendanceLogs.filter(l => l.rollNumber === roll);
     const presentCount = logs.filter(l => l.status === 'present').length;
-    const absentCount = logs.filter(l => l.status === 'absent').length;
+    
+    // Count absences only on 'on' days
+    const activeOnDays = activeClass.onDays.filter(od => od.isOn);
+    const absentCount = activeOnDays.filter(od => {
+      const log = logs.find(l => l.date === od.date);
+      return !log || log.status === 'absent';
+    }).length;
 
     return { student, logs, presentCount, absentCount };
   }, [activeClass, searchRollInput]);
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-brand-teal"></div>
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col min-h-screen pb-20 md:pb-0 md:pl-20">
@@ -216,7 +228,7 @@ export default function HomePage() {
                   variant="outline" 
                   size="sm" 
                   className="border-brand-coral text-brand-coral hover:bg-brand-coral/10 h-10 rounded-xl"
-                  onClick={() => setClassToDelete(activeClass.id)}
+                  onClick={() => setClassToDeleteId(activeClass.id)}
                 >
                   <Trash2 className="h-4 w-4 mr-1.5" /> Delete Class
                 </Button>
@@ -278,7 +290,7 @@ export default function HomePage() {
         </DialogContent>
       </Dialog>
 
-      <AlertDialog open={classToDelete !== null} onOpenChange={(open) => !open && setClassToDelete(null)}>
+      <AlertDialog open={classToDeleteId !== null} onOpenChange={(open) => !open && setClassToDeleteId(null)}>
         <AlertDialogContent className="rounded-3xl">
           <AlertDialogHeader>
             <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>

@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useAttendance } from '@/context/attendance-context';
@@ -11,7 +12,11 @@ export function Header() {
 
   useEffect(() => {
     setMounted(true);
-    document.documentElement.classList.toggle('dark', settings.theme === 'dark');
+    if (settings.theme === 'dark') {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
   }, [settings.theme]);
 
   if (!mounted) return null;
