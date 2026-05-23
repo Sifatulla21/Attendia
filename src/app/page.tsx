@@ -7,7 +7,7 @@ import { Header } from '@/components/layout/header';
 import { NavBar } from '@/components/layout/nav-bar';
 import { Button } from '@/components/ui/button';
 import { Plus, Edit, Trash2, Search, User, History, CheckCircle2, XCircle } from 'lucide-react';
-import { format } from 'date-fns';
+import { format, parseISO } from 'date-fns';
 import { cn } from '@/lib/utils';
 import { AttendanceGrid } from '@/components/attendance/attendance-grid';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
@@ -116,19 +116,18 @@ export default function HomePage() {
     const logs = activeClass.attendanceLogs.filter(l => l.rollNumber === roll);
     const presentCount = logs.filter(l => l.status === 'present').length;
     
-    // Count absences only on 'on' days
     const activeOnDays = activeClass.onDays.filter(od => od.isOn);
-    const absentCount = activeOnDays.filter(od => {
+    const absentDates = activeOnDays.filter(od => {
       const log = logs.find(l => l.date === od.date);
       return !log || log.status === 'absent';
-    }).length;
+    }).map(od => od.date).sort((a,b) => b.localeCompare(a));
 
-    return { student, logs, presentCount, absentCount };
+    return { student, logs, presentCount, absentCount: absentDates.length, absentDates };
   }, [activeClass, searchRollInput]);
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center min-h-screen">
+      <div className="flex items-center justify-center min-h-screen bg-background">
         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-brand-teal"></div>
       </div>
     );
@@ -343,7 +342,6 @@ export default function HomePage() {
         </DialogContent>
       </Dialog>
 
-      {/* Search Modal */}
       <Dialog open={isSearchOpen} onOpenChange={setIsSearchOpen}>
         <DialogContent className="rounded-3xl max-w-md">
           <DialogHeader>
@@ -354,14 +352,12 @@ export default function HomePage() {
           <div className="py-4 space-y-4">
             <div className="space-y-2">
               <Label>Search by Roll Number</Label>
-              <div className="flex gap-2">
-                <Input 
-                  placeholder="Enter Roll..." 
-                  value={searchRollInput} 
-                  onChange={e => setSearchRollInput(e.target.value)} 
-                  className="rounded-xl h-12"
-                />
-              </div>
+              <Input 
+                placeholder="Enter Roll..." 
+                value={searchRollInput} 
+                onChange={e => setSearchRollInput(e.target.value)} 
+                className="rounded-xl h-12"
+              />
             </div>
 
             {searchedStudentData ? (
@@ -392,27 +388,27 @@ export default function HomePage() {
                 </div>
 
                 <div className="space-y-2">
-                  <h5 className="text-xs font-bold flex items-center gap-2"><History className="h-3.5 w-3.5" /> Recent Activity</h5>
-                  <div className="max-h-32 overflow-y-auto space-y-1 pr-1">
-                    {searchedStudentData.logs.length === 0 ? (
-                      <p className="text-xs text-muted-foreground italic text-center py-2">No records found yet.</p>
+                  <h5 className="text-xs font-bold flex items-center gap-2 text-brand-coral"><XCircle className="h-3.5 w-3.5" /> Absent Dates</h5>
+                  <div className="max-h-40 overflow-y-auto space-y-1.5 pr-1 scrollbar-thin">
+                    {searchedStudentData.absentDates.length === 0 ? (
+                      <p className="text-xs text-muted-foreground italic text-center py-4 bg-muted/20 rounded-xl">Perfect attendance! No absent records.</p>
                     ) : (
-                      searchedStudentData.logs.sort((a,b) => b.date.localeCompare(a.date)).map((log, idx) => (
-                        <div key={`${searchedStudentData.student.rollNumber}-${log.date}-${idx}`} className="flex items-center justify-between text-xs p-2 rounded-lg bg-background border">
-                          <span>{format(new Date(log.date), 'MMM dd, yyyy')}</span>
-                          <span className={cn(
-                            "font-bold uppercase text-[10px]",
-                            log.status === 'present' ? "text-brand-emerald" : "text-brand-coral"
-                          )}>{log.status}</span>
+                      searchedStudentData.absentDates.map((dateStr, idx) => (
+                        <div key={`${searchedStudentData.student.rollNumber}-absent-${idx}`} className="flex items-center justify-between text-xs p-2.5 rounded-xl bg-background border border-brand-coral/20">
+                          <div className="flex items-center gap-2">
+                            <span className="w-1.5 h-1.5 rounded-full bg-brand-coral" />
+                            <span className="font-medium">{format(parseISO(dateStr), 'EEEE, MMM dd, yyyy')}</span>
+                          </div>
+                          <span className="font-bold text-brand-coral uppercase text-[9px]">ABSENT</span>
                         </div>
                       ))
                     )}
                   </div>
                 </div>
 
-                <div className="pt-2 border-t">
-                  <p className="text-[10px] text-center text-muted-foreground">
-                    Total Fine Accumulated: <span className="font-bold text-brand-coral">{searchedStudentData.absentCount * settings.fineRate} BDT</span>
+                <div className="pt-3 border-t">
+                  <p className="text-xs text-center text-muted-foreground">
+                    Estimated Fine: <span className="font-bold text-brand-coral">{searchedStudentData.absentCount * settings.fineRate} BDT</span>
                   </p>
                 </div>
               </div>

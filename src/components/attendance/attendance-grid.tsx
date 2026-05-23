@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from 'react';
@@ -44,38 +45,37 @@ export function AttendanceGrid({ classId, month, onEditStudent }: AttendanceGrid
   };
 
   return (
-    <div className="relative rounded-3xl border bg-black overflow-hidden flex flex-col shadow-2xl">
-      <div className="overflow-auto max-h-[70vh] scrollbar-thin scrollbar-thumb-zinc-700">
-        <table className="w-full border-collapse table-fixed min-w-[1200px] bg-black">
+    <div className="relative rounded-3xl border bg-card overflow-hidden flex flex-col shadow-lg">
+      <div className="overflow-auto max-h-[70vh] scrollbar-thin">
+        <table className="w-full border-collapse table-fixed min-w-[1400px]">
           <thead>
-            <tr className="bg-black">
-              {/* Increased Roll column width to w-24 for better legibility */}
-              <th className="sticky-both w-24 px-4 py-4 text-left font-bold text-sm bg-black border-b border-r border-zinc-800 text-zinc-100 z-40">
+            <tr className="bg-card">
+              <th className="sticky-both w-24 px-4 py-4 text-left font-bold text-sm bg-card border-b border-r text-foreground z-40">
                 Roll
               </th>
               {daysInMonth.map((day, idx) => (
-                <th key={`date-header-${day.getTime()}-${idx}`} className="sticky-row w-16 px-1 py-4 text-center text-xs font-semibold bg-black border-b border-r border-zinc-800 z-30">
+                <th key={`date-header-${day.getTime()}-${idx}`} className="sticky-row w-16 px-1 py-4 text-center text-xs font-semibold bg-card border-b border-r z-30">
                   <div className="flex flex-col">
-                    <span className="text-zinc-500 font-medium">{format(day, 'E')}</span>
+                    <span className="text-muted-foreground font-medium">{format(day, 'E')}</span>
                     <span className="text-base font-bold text-brand-teal">{format(day, 'd')}</span>
                   </div>
                 </th>
               ))}
             </tr>
-            <tr className="bg-black">
-              <th className="sticky-col left-0 px-4 py-3 text-left font-bold text-xs bg-zinc-950 border-b border-r border-zinc-800 text-zinc-400 z-30">
+            <tr className="bg-muted/30">
+              <th className="sticky-col left-0 px-4 py-3 text-left font-bold text-[10px] uppercase tracking-wider bg-muted border-b border-r text-muted-foreground z-30">
                 Active?
               </th>
               {daysInMonth.map((day, idx) => {
                 const dateStr = format(day, 'yyyy-MM-dd');
                 const active = isOnDay(dateStr);
                 return (
-                  <th key={`on-day-status-${dateStr}-${idx}`} className="px-1 py-3 text-center border-b border-r border-zinc-800">
+                  <th key={`on-day-status-${dateStr}-${idx}`} className="px-1 py-3 text-center border-b border-r bg-muted/20">
                     <button
                       onClick={() => toggleOnDay(classId, dateStr)}
                       className={cn(
                         "w-8 h-8 rounded-full border-2 transition-all flex items-center justify-center mx-auto",
-                        active ? "bg-brand-teal border-brand-teal text-white" : "bg-transparent border-zinc-700"
+                        active ? "bg-brand-teal border-brand-teal text-white" : "bg-transparent border-input"
                       )}
                     >
                       {active && <Check className="h-4 w-4" />}
@@ -87,13 +87,13 @@ export function AttendanceGrid({ classId, month, onEditStudent }: AttendanceGrid
           </thead>
           <tbody>
             {students.length === 0 ? (
-              <tr className="bg-black">
-                <td colSpan={daysInMonth.length + 1} className="p-20 text-center text-zinc-500 italic">No students added.</td>
+              <tr>
+                <td colSpan={daysInMonth.length + 1} className="p-20 text-center text-muted-foreground italic bg-card">No students added.</td>
               </tr>
             ) : (
               students.map((student, sIdx) => (
-                <tr key={`row-${activeClass.id}-${student.rollNumber}-${sIdx}`} className="hover:bg-zinc-900 transition-colors bg-black">
-                  <td className="sticky-col left-0 px-4 py-4 font-mono font-bold text-brand-teal bg-black border-b border-r border-zinc-800 z-20">
+                <tr key={`row-${activeClass.id}-${student.rollNumber}-${sIdx}`} className="hover:bg-muted/10 transition-colors bg-card">
+                  <td className="sticky-col left-0 px-4 py-4 font-mono font-bold text-brand-teal bg-card border-b border-r z-20">
                     <div className="flex items-center justify-between group">
                       <span>{student.rollNumber}</span>
                       <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
@@ -108,7 +108,7 @@ export function AttendanceGrid({ classId, month, onEditStudent }: AttendanceGrid
                     const status = getAttendanceStatus(student.rollNumber, dateStr);
                     const isAbsent = status === 'absent' || (!status && onDay);
                     return (
-                      <td key={`cell-${student.rollNumber}-${dateStr}-${dIdx}`} className={cn("p-1.5 border-b border-r border-zinc-800", !onDay && "opacity-10")}>
+                      <td key={`cell-${student.rollNumber}-${dateStr}-${dIdx}`} className={cn("p-1.5 border-b border-r bg-card", !onDay && "opacity-10")}>
                         <button
                           disabled={!onDay}
                           onClick={() => markAttendance(classId, dateStr, student.rollNumber, status === 'present' ? 'absent' : 'present')}
@@ -116,7 +116,7 @@ export function AttendanceGrid({ classId, month, onEditStudent }: AttendanceGrid
                             "w-full h-11 rounded-xl flex items-center justify-center transition-all",
                             onDay && status === 'present' && "bg-brand-emerald text-white",
                             onDay && isAbsent && "bg-brand-coral text-white",
-                            onDay && !status && !isAbsent && "bg-zinc-900/50"
+                            onDay && !status && !isAbsent && "bg-muted/50"
                           )}
                         >
                           {onDay && status === 'present' && <Check className="h-5 w-5" />}
@@ -129,6 +129,27 @@ export function AttendanceGrid({ classId, month, onEditStudent }: AttendanceGrid
               ))
             )}
           </tbody>
+          {students.length > 0 && (
+            <tfoot>
+               <tr className="bg-muted font-bold">
+                 <td className="sticky-col left-0 px-4 py-4 text-[10px] uppercase tracking-wider bg-muted border-r text-muted-foreground z-20">
+                    Present
+                 </td>
+                 {daysInMonth.map((day, dIdx) => {
+                   const dateStr = format(day, 'yyyy-MM-dd');
+                   const onDay = isOnDay(dateStr);
+                   const presentCount = students.filter(s => getAttendanceStatus(s.rollNumber, dateStr) === 'present').length;
+                   return (
+                     <td key={`total-present-${dateStr}`} className={cn("px-1 py-4 text-center border-r bg-muted", !onDay && "opacity-10")}>
+                       {onDay ? (
+                         <span className="text-brand-teal text-base">{presentCount}</span>
+                       ) : '-'}
+                     </td>
+                   );
+                 })}
+               </tr>
+            </tfoot>
+          )}
         </table>
       </div>
       <AlertDialog open={studentToDelete !== null} onOpenChange={(open) => !open && setStudentToDelete(null)}>
